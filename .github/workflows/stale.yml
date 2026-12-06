@@ -1,0 +1,24 @@
+name: Close Stale Issues and PRs
+
+on:
+  schedule:
+    - cron: "0 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  stale:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/stale@v9
+        with:
+          days-before-stale: 45
+          days-before-close: 14
+          stale-issue-message: "This issue has been inactive for 45 days and will be closed in 14 days unless updated."
+          stale-pr-message: "This PR has been inactive for 45 days and will be closed in 14 days unless updated or rebased."
+          exempt-issue-labels: "pinned,security"
+          exempt-pr-labels: "pinned"
+          operations-per-run: 30

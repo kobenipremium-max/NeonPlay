@@ -1,0 +1,112 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ci-web:
+    name: ci-web
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: PBLabs
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund && npm install --prefix server --no-audit --no-fund
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests (voice codec & settings)
+        run: |
+          node --experimental-strip-types --test src/game/voiceCodec.test.ts
+          node --experimental-strip-types --test src/gameplay/settings.test.ts
+
+      - name: Network protocol tests
+        run: npm run test:net
+
+      - name: Production Vite build
+        run: npm run build:prod
+
+  ci-go:
+    name: ci-go
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: pb-go
+    env:
+      GOTOOLCHAIN: auto
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: pb-go/go.mod
+          check-latest: true
+          cache-dependency-path: pb-go/go.sum
+
+      - name: Run Go server & voice relay tests
+        run: go test ./internal/match/server/... ./internal/web/...
+
+      - name: Build Go binaries
+        run: |
+          go build -o /tmp/pb-server ./cmd/pb-server
+          go build -o /tmp/pb-match ./cmd/pb-match
+
+  ci-secret-guard:
+    name: ci-secret-guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Reject forbidden files & oversized blobs (>25 MB)
+        shell: bash
+        run: |
+          set -euo pipefail
+          bad=0
+          while IFS= read -r -d '' f; do
+            case "$f" in
+              *.env|*.env.local|*.env.prod|*.jks|*.keystore|*.pem|*.key|*.apk|*.sqlite3)
+                if [[ "$f" != *.env.example ]]; then
+                  echo "::error file=$f::Forbidden secret or binary artifact committed"
+                  bad=1
+                fi
+                ;;
+              PBLabs/public/assets/*)
+                echo "::error file=$f::Do not commit proprietary game assets under PBLabs/public/assets/"
+                bad=1
+                ;;
+            esac
+            sz=$(wc -c < "$f")
+            if [ "$sz" -gt 26214400 ]; then
+              echo "::error file=$f::File exceeds 25 MB limit ($sz bytes); use GitHub Releases instead"
+              bad=1
+            fi
+          done < <(git ls-files -z)
+          exit $bad
+
+      - name: Scan for leaked tokens or private keys
+        shell: bash
+        run: |
+          set -euo pipefail
+          pat="(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|BEGIN (RSA|OPENSSH|EC|PGP) PRIVATE KEY)"
+          if git grep -nIE "$pat" -- ':!.github/workflows/ci.yml'; then
+            echo "::error::Potential credential or private key detected in tracked files"
+            exit 1
+          fi

@@ -1,0 +1,32 @@
+name: Bug Report
+description: Report a bug in the web client, match server, voice chat, or Android app
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Web Client (PBLabs)
+        - Dedicated Match / Voice Server (pb-go)
+        - Android App (pb-android-kotlin)
+        - GM Panel / Ops
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue clearly along with steps to reproduce.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser / Device / OS
+      placeholder: e.g. Android 14 APK v2.10.0, Chrome 131 Desktop
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console errors / screenshots (optional)
+      render: shell

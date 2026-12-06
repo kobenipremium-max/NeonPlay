@@ -1,0 +1,125 @@
+name: PR Assistant
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  label-and-guide:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Auto-label & post review guide
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pull_number = context.payload.pull_request.number;
+
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner,
+              repo,
+              pull_number,
+              per_page: 100,
+            });
+
+            const labelSpecs = {
+              "web-client": { color: "0ea5e9", description: "Changes in PBLabs web client" },
+              "go-backend": { color: "06b6d4", description: "Changes in pb-go server or match node" },
+              "android": { color: "22c55e", description: "Changes in pb-android-kotlin app" },
+              "gm-panel": { color: "a855f7", description: "Changes in GM panel" },
+              "ops": { color: "f59e0b", description: "Deployment, Caddy, systemd, or CI config" },
+              "tools": { color: "64748b", description: "Extraction or experimental tools" },
+              "docs": { color: "3b82f6", description: "Documentation updates" },
+              "size/S": { color: "d4f8e8", description: "Small PR (<100 changed lines)" },
+              "size/M": { color: "fef3c7", description: "Medium PR (100-500 changed lines)" },
+              "size/L": { color: "fee2e2", description: "Large PR (>500 changed lines)" },
+            };
+
+            const labelsToAdd = new Set();
+            let totalChanges = 0;
+
+            for (const f of files) {
+              totalChanges += f.changes || 0;
+              const p = f.filename;
+              if (p.startsWith("PBLabs/")) labelsToAdd.add("web-client");
+              else if (p.startsWith("pb-go/")) labelsToAdd.add("go-backend");
+              else if (p.startsWith("pb-android-kotlin/")) labelsToAdd.add("android");
+              else if (p.startsWith("gm-panel/")) labelsToAdd.add("gm-panel");
+              else if (p.startsWith("ops/") || p.startsWith(".github/")) labelsToAdd.add("ops");
+              else if (p.startsWith("pb-extract-tools/") || p.startsWith("pb-rust/") || p.startsWith("neon-web-next/")) labelsToAdd.add("tools");
+              else if (p.endsWith(".md") || p === "LICENSE") labelsToAdd.add("docs");
+            }
+
+            if (totalChanges < 100) labelsToAdd.add("size/S");
+            else if (totalChanges <= 500) labelsToAdd.add("size/M");
+            else labelsToAdd.add("size/L");
+
+            const existingRepoLabels = await github.paginate(github.rest.issues.listLabelsForRepo, {
+              owner,
+              repo,
+              per_page: 100,
+            });
+            const existingNames = new Set(existingRepoLabels.map((l) => l.name));
+
+            for (const name of labelsToAdd) {
+              if (!existingNames.has(name) && labelSpecs[name]) {
+                await github.rest.issues.createLabel({
+                  owner,
+                  repo,
+                  name,
+                  color: labelSpecs[name].color,
+                  description: labelSpecs[name].description,
+                }).catch(() => {});
+              }
+            }
+
+            // Keep size label mutually exclusive on synchronize
+            const prLabels = new Set((context.payload.pull_request.labels || []).map((l) => l.name));
+            for (const sz of ["size/S", "size/M", "size/L"]) {
+              if (prLabels.has(sz) && !labelsToAdd.has(sz)) {
+                await github.rest.issues.removeLabel({ owner, repo, issue_number: pull_number, name: sz }).catch(() => {});
+              }
+            }
+
+            if (labelsToAdd.size > 0) {
+              await github.rest.issues.addLabels({
+                owner,
+                repo,
+                issue_number: pull_number,
+                labels: [...labelsToAdd],
+              });
+            }
+
+            if (context.payload.action === "opened") {
+              const marker = "<!-- pb-neon-pr-guide -->";
+              const comments = await github.paginate(github.rest.issues.listComments, {
+                owner,
+                repo,
+                issue_number: pull_number,
+                per_page: 50,
+              });
+              if (!comments.some((c) => c.body && c.body.includes(marker))) {
+                const body = [
+                  marker,
+                  "### Maintainer Review & Merge Checklist",
+                  "",
+                  "Thanks for opening a Pull Request! Automated checks (`ci-web`, `ci-go`, `ci-secret-guard`) will run automatically.",
+                  "",
+                  "- **Status checks**: Wait until `ci-web`, `ci-go`, and `ci-secret-guard` are all green.",
+                  "- **Safety**: Confirmed no secrets, `.env` files, compiled binaries, or `PBLabs/public/assets/` files are included.",
+                  "- **Assets for local testing**: Contributors can fetch game assets via `cd PBLabs && npm run download -- --assets`.",
+                  "- **Ready to merge**: Once checks are green, maintainers can click **Squash and merge**.",
+                ].join("\n");
+                await github.rest.issues.createComment({
+                  owner,
+                  repo,
+                  issue_number: pull_number,
+                  body,
+                });
+              }
+            }
