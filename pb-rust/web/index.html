@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070C10" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="/assets/ui/cross/brand/icon.png" />
+  <link rel="apple-touch-icon" href="/assets/ui/cross/brand/icon.png" />
+  <link rel="icon" type="image/x-icon" href="/assets/ui/cross/brand/icon.ico" />
+  <title>NEON PLAY — Pure Rust Engine</title>
+  <link rel="stylesheet" href="./neon-portal.css" />
+  <link rel="stylesheet" href="./neon.css" />
+  <link rel="stylesheet" href="./mobile.css" />
+  <link rel="stylesheet" href="./neon-hud.css" />
+  <style>
+    #pb-canvas {
+      position: fixed;
+      inset: 0;
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      touch-action: none;
+      outline: none;
+      transition: filter 0.12s ease-out;
+    }
+    #pb-loading {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: #070C10 url(/assets/ui/cross/brand/login-bg.jpg) center/cover no-repeat;
+      z-index: 20000;
+      transition: opacity 0.25s ease;
+    }
+    #pb-loading::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 45%, rgba(7,12,16,0.68) 0%, rgba(7,12,16,0.95) 80%);
+      z-index: 0;
+    }
+    #pb-loading > * { position: relative; z-index: 1; }
+    #pb-loading.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .pb-logo-img {
+      height: 76px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 24px rgba(0,0,0,0.85));
+    }
+    .pb-sub {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: #CBD5E1;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.85);
+    }
+    .pb-bar {
+      width: 300px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(17, 28, 36, 0.9);
+      border: 1px solid rgba(148, 179, 200, 0.22);
+      overflow: hidden;
+    }
+    .pb-bar-fill {
+      width: 35%;
+      height: 100%;
+      background: linear-gradient(90deg, #FF6B00, #22E5F5);
+      transition: width 0.2s ease;
+      animation: pb-slide 1.1s ease-in-out infinite alternate;
+    }
+    @keyframes pb-slide {
+      from { transform: translateX(-20%); }
+      to { transform: translateX(185%); }
+    }
+  </style>
+</head>
+<body>
+  <div id="pb-loading">
+    <img class="pb-logo-img" src="/assets/ui/cross/brand/logo.png" alt="NEON PLAY" />
+    <div class="pb-sub" id="pb-loading-text">Memuat NEON PLAY · Pure Rust WebGL2 Engine...</div>
+    <div class="pb-bar"><div class="pb-bar-fill" id="pb-loading-fill"></div></div>
+  </div>
+  <canvas id="pb-canvas"></canvas>
+  <div id="pb-neon-ui"></div>
+
+  <script src="./rtc-bridge.js"></script>
+  <script type="module">
+    window.__pbPointerQueue = [];
+    window.__pbPointerPort = null;
+    window.addEventListener("message", (ev) => {
+      if (ev.data === "pbmb-pointer" && ev.ports && ev.ports[0]) {
+        const port = ev.ports[0];
+        window.__pbPointerPort = port;
+        port.onmessage = (msgEv) => {
+          if (typeof window.__pbOnPointerBridgeMsg === "function") {
+            window.__pbOnPointerBridgeMsg(String(msgEv.data || ""));
+          } else {
+            window.__pbPointerQueue.push(String(msgEv.data || ""));
+            if (window.__pbPointerQueue.length > 256) {
+              window.__pbPointerQueue.shift();
+            }
+          }
+        };
+        if (typeof port.start === "function") port.start();
+      }
+    });
+
+    window.__pbSetBrightness = (val) => {
+      const c = document.getElementById("pb-canvas");
+      if (!c) return;
+      const v = Math.max(0.0, Math.min(1.0, Number(val) || 0.55));
+      const css = (0.68 + v * 0.62).toFixed(2);
+      c.style.filter = `brightness(${css})`;
+    };
+    try {
+      const savedBr = localStorage.getItem("pb.brightness");
+      if (savedBr !== null) window.__pbSetBrightness(parseFloat(savedBr));
+    } catch (_) {}
+
+    function formatBytes(b) {
+      if (!b || b <= 0) return "0 MB";
+      if (b < 1024 * 1024) return (b / 1024).toFixed(0) + " KB";
+      return (b / (1024 * 1024)).toFixed(1) + " MB";
+    }
+
+    window.__pbCacheManager = {
+      async getUsage() {
+        let bytes = 0;
+        let nativeFiles = null;
+        try {
+          if (window.AssetDiskCache && typeof window.AssetDiskCache.getStats === "function") {
+            const st = JSON.parse(String(window.AssetDiskCache.getStats() || "{}"));
+            if (typeof st.bytes === "number") bytes += st.bytes;
+            if (typeof st.files === "number") nativeFiles = st.files;
+          }
+        } catch (_) {}
+        try {
+          if (navigator.storage && typeof navigator.storage.estimate === "function") {
+            const est = await navigator.storage.estimate();
+            if (typeof est.usage === "number") bytes += est.usage;
+          }
+        } catch (_) {}
+        const label = nativeFiles !== null
+          ? `${formatBytes(bytes)} (${nativeFiles} berkas lokal)`
+          : formatBytes(bytes);
+        return { bytes, label, nativeFiles };
+      },
+      async clearAllAndReload() {
+        try {
+          if (window.AssetDiskCache && typeof window.AssetDiskCache.clearAll === "function") {
+            window.AssetDiskCache.clearAll();
+          }
+        } catch (_) {}
+        try {
+          if ("caches" in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map((k) => caches.delete(k)));
+          }
+        } catch (_) {}
+        try {
+          if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+            navigator.serviceWorker.controller.postMessage({ type: "CLEAR_CACHE" });
+          }
+        } catch (_) {}
+        try {
+          if ("indexedDB" in window && typeof indexedDB.databases === "function") {
+            const dbs = await indexedDB.databases();
+            for (const db of dbs) {
+              if (db.name) indexedDB.deleteDatabase(db.name);
+            }
+          }
+        } catch (_) {}
+        setTimeout(() => window.location.reload(), 250);
+      }
+    };
+
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    import init from "./pb-client.js?v=20261205_plek104";
+    const loadingEl = document.getElementById("pb-loading");
+    const loadingText = document.getElementById("pb-loading-text");
+    const loadingFill = document.getElementById("pb-loading-fill");
+    if (loadingFill) loadingFill.style.width = "70%";
+
+    init()
+      .then(() => {
+        if (loadingFill) loadingFill.style.width = "100%";
+        loadingEl.classList.add("hidden");
+      })
+      .catch((err) => {
+        const msg = String(err || "");
+        if (msg.includes("Using exceptions for control flow")) {
+          if (loadingFill) loadingFill.style.width = "100%";
+          loadingEl.classList.add("hidden");
+          return;
+        }
+        loadingText.textContent = "Gagal memuat engine WebGL2: " + msg;
+        loadingText.style.color = "#f87171";
+        console.error(err);
+      });
+  </script>
+  <img src="/assets/ui/cross-hud/hud/Hud.png" alt="" aria-hidden="true" style="position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0.01;pointer-events:none;" />
+</body>
+</html>

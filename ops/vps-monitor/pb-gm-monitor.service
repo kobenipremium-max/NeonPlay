@@ -1,0 +1,19 @@
+[Unit]
+Description=PB Neon GM Server Monitor
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 -B /opt/pb-gm-monitor/gm_service.py
+User=pb-gm-monitor
+Group=pb-gm-monitor
+StateDirectory=pb-gm-monitor
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+RestrictSUIDSGID=yes
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,19 @@
+[Unit]
+Description=PB Neon GM bot controls
+After=docker.service
+Requires=docker.service
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/pblabs-dev/gm-bot-control/control.py
+Restart=on-failure
+RuntimeDirectory=pblabs-gm-bots
+RuntimeDirectoryMode=0755
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

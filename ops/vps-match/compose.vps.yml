@@ -1,0 +1,40 @@
+services:
+  pb-match:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: pb-match:latest
+    container_name: pb-match
+    restart: unless-stopped
+    environment:
+      GOMAXPROCS: "2"
+      GOMEMLIMIT: "1400MiB"
+      PB_MATCH_ADDR: "0.0.0.0:8091"
+      PB_MATCH_DATA: "/app/matchData.json"
+      PB_TRUST_PROXY: "1"
+      PB_TICKET_SECRET: "${PB_TICKET_SECRET}"
+      PB_WEB_ORIGINS: "${PB_WEB_ORIGINS}"
+      PB_AC_WEBHOOK_URL: "${PB_AC_WEBHOOK_URL:-}"
+    ports:
+      - "127.0.0.1:8091:8091"
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: pb-match-caddy
+    restart: unless-stopped
+    depends_on:
+      - pb-match
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      MATCH_DOMAIN: "${MATCH_DOMAIN}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

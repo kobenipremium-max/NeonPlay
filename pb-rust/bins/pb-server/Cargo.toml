@@ -1,0 +1,22 @@
+[package]
+name = "pb-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+axum.workspace = true
+chrono.workspace = true
+pb-auth = { path = "../../crates/pb-auth" }
+pb-config = { path = "../../crates/pb-config" }
+pb-db = { path = "../../crates/pb-db" }
+pb-game = { path = "../../crates/pb-game" }
+pb-match-core = { path = "../../crates/pb-match-core" }
+pb-match-server = { path = "../../crates/pb-match-server" }
+pb-shared = { path = "../../crates/pb-shared" }
+pb-ticket = { path = "../../crates/pb-ticket" }
+pb-web = { path = "../../crates/pb-web" }
+serde_json.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true

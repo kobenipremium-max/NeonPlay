@@ -1,0 +1,72 @@
+{$MATCH_DOMAIN} {
+	reverse_proxy pb-match:8091 {
+		flush_interval -1
+	}
+}
+
+{$WEB_DOMAIN} {
+	encode zstd gzip
+
+	handle /api/kick {
+		respond 404
+	}
+
+	@ws_and_api {
+		path /api/* /tcp /signal /match /voice
+	}
+	handle @ws_and_api {
+		reverse_proxy pb-server:8090 {
+			flush_interval -1
+		}
+	}
+
+	handle /gm-panel {
+		header Cache-Control "no-store"
+		redir * /gm-panel/ 302
+	}
+
+	handle_path /gm-panel/* {
+		root * /srv/gm-panel
+		header Cache-Control "no-cache"
+		header X-Robots-Tag "noindex, nofollow"
+		try_files {path} {path}/ /index.html
+		file_server
+	}
+
+	handle /download {
+		root * /srv/downloads
+		rewrite * /index.html
+		header Cache-Control "no-cache"
+		file_server
+	}
+
+	handle_path /download/* {
+		root * /srv/downloads
+		header Cache-Control "no-cache"
+		file_server
+	}
+
+	handle /bundle/* {
+		root * /srv/web
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	@nocache {
+		path / /index.html /version.json /sw.js
+	}
+	handle @nocache {
+		root * /srv/web
+		try_files {path} /index.html
+		header Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+		header Pragma "no-cache"
+		header Expires "0"
+		header CDN-Cache-Control "no-store"
+		file_server
+	}
+
+	handle {
+		root * /srv/web
+		file_server
+	}
+}

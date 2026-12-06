@@ -1,0 +1,11 @@
+{
+  "name": "Point Blank Neon — Pure Rust",
+  "short_name": "PB Neon",
+  "description": "Klien taktis 3D Point Blank berbasis Rust & Bevy WebGL2",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b1120",
+  "theme_color": "#06b6d4",
+  "icons": []
+}

@@ -1,0 +1,3 @@
+FROM scratch
+COPY pb-match /pb-match
+ENTRYPOINT ["/pb-match"]

@@ -1,0 +1,21 @@
+[Unit]
+Description=PB Neon static asset origin
+After=network.target
+
+[Service]
+User=caddy
+Group=caddy
+Environment=GOMAXPROCS=1
+Environment=XDG_CONFIG_HOME=/run/pb-assets-origin
+Environment=XDG_DATA_HOME=/run/pb-assets-origin
+RuntimeDirectory=pb-assets-origin
+ExecStart=/usr/bin/caddy run --config /etc/pb-assets/Caddyfile --adapter caddyfile
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+CPUWeight=30
+
+[Install]
+WantedBy=multi-user.target

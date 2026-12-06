@@ -1,0 +1,6 @@
+{$MATCH_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy pb-match:8091 {
+		flush_interval -1
+	}
+}

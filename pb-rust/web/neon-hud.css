@@ -1,0 +1,648 @@
+/* ============================================================================
+   Point Blank Cross Authentic In-Match HUD (Hud.png Sprites + Gunplay Font)
+   ============================================================================ */
+
+@font-face {
+  font-family: "Gunplay";
+  src: url("/assets/ui/fonts/Gunplay.ttf") format("truetype");
+  font-display: swap;
+}
+
+#pb-neon-hud {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  color: #E8F1F8;
+  font-family: Arial, "Liberation Sans", sans-serif;
+  user-select: none;
+  overflow: hidden;
+}
+
+#pb-neon-hud.interactive-open {
+  pointer-events: auto;
+}
+
+/* Vignettes & Flash */
+.pbhud-flash {
+  position: fixed;
+  inset: 0;
+  background: #ffffff;
+  pointer-events: none;
+  z-index: 60;
+}
+
+.pbhud-damage-ring {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 55;
+  box-shadow: inset 0 0 68px 18px rgba(239, 68, 68, 0.85);
+}
+
+.pbhud-scope {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 25;
+  background: radial-gradient(circle at 50% 50%, transparent 28%, rgba(4, 8, 14, 0.94) 56%, #020408 100%);
+}
+
+.pbhud-scope-h {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  transform: translateY(-50%);
+  background: rgba(12, 16, 22, 0.92);
+}
+
+.pbhud-scope-v {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  transform: translateX(-50%);
+  background: rgba(12, 16, 22, 0.92);
+}
+
+.pbhud-scope-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #EF4444;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.9);
+}
+
+/* Authentic Cross Top-Center DashPanel (crossScore.ts) */
+.pbhud-dash {
+  position: fixed;
+  top: 6px;
+  left: 50%;
+  width: 266px;
+  height: 70px;
+  transform: translateX(-50%);
+  z-index: 36;
+  pointer-events: none;
+}
+
+.pbhud-dash-bg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 266px;
+  height: 43px;
+  background: url("/assets/ui/cross-hud/hud/Hud.png") -4px -116px no-repeat;
+}
+
+.pbhud-dash-plate-red {
+  position: absolute;
+  left: 16px;
+  top: 7.5px;
+  width: 74px;
+  height: 27px;
+  background: url("/assets/ui/cross-hud/hud/Hud.png") -252px -3px no-repeat;
+}
+
+.pbhud-dash-plate-blue {
+  position: absolute;
+  left: 175px;
+  top: 7.5px;
+  width: 74px;
+  height: 27px;
+  background: url("/assets/ui/cross-hud/hud/Hud.png") -252px -36px no-repeat;
+}
+
+.pbhud-dash-timerbox {
+  position: absolute;
+  left: 96px;
+  top: 44px;
+  width: 72px;
+  height: 19px;
+  background: url("/assets/ui/cross-hud/hud/Hud.png") -98px -160px no-repeat;
+}
+
+.pbhud-dash-score-red,
+.pbhud-dash-score-blue,
+.pbhud-dash-goal,
+.pbhud-dash-clock {
+  position: absolute;
+  font-family: "Gunplay", Impact, sans-serif;
+  text-align: center;
+  text-shadow: 1px 1px 0 rgba(20, 20, 20, 0.85);
+  font-variant-numeric: tabular-nums;
+}
+
+.pbhud-dash-score-red {
+  left: 15px;
+  top: 2px;
+  width: 75px;
+  height: 40px;
+  line-height: 40px;
+  font-size: 27px;
+  color: rgb(210, 210, 210);
+}
+
+.pbhud-dash-score-blue {
+  left: 175px;
+  top: 2px;
+  width: 75px;
+  height: 40px;
+  line-height: 40px;
+  font-size: 27px;
+  color: rgb(210, 210, 210);
+}
+
+.pbhud-dash-goal {
+  left: 96px;
+  top: 3px;
+  width: 75px;
+  height: 40px;
+  line-height: 40px;
+  font-size: 24px;
+  color: rgb(205, 205, 50);
+}
+
+.pbhud-dash-clock {
+  left: 91px;
+  top: 41px;
+  width: 83px;
+  height: 26px;
+  line-height: 26px;
+  font-size: 19px;
+  color: rgb(200, 200, 200);
+}
+
+.pbhud-c4-stack {
+  position: fixed;
+  top: 78px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  z-index: 36;
+}
+
+.pbhud-c4-banner {
+  padding: 5px 14px;
+  border-radius: 6px;
+  background: rgba(16, 10, 12, 0.92);
+  border: 1px solid rgba(239, 68, 68, 0.78);
+  color: #FCA5A5;
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.pbhud-c4-banner.defused {
+  border-color: rgba(34, 197, 94, 0.75);
+  color: #86EFAC;
+}
+
+.pbhud-c4-progress {
+  width: 240px;
+  padding: 7px 12px;
+  border-radius: 6px;
+  background: rgba(8, 14, 22, 0.92);
+  border: 1px solid rgba(245, 158, 11, 0.7);
+}
+
+.pbhud-c4-progress-lbl {
+  font-size: 12px;
+  font-weight: 700;
+  color: #FDE68A;
+  margin-bottom: 4px;
+  text-align: center;
+}
+
+.pbhud-c4-track {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.pbhud-c4-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #F59E0B, #EF4444);
+}
+
+/* Authentic Top-Left Radar Minimap */
+.pbhud-radar {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  width: 158px;
+  background: rgba(8, 14, 20, 0.72);
+  border: 1px solid rgba(148, 179, 200, 0.35);
+  border-radius: 6px;
+  padding: 5px;
+  z-index: 35;
+}
+
+.pbhud-radar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #CBD5E1;
+  margin-bottom: 4px;
+}
+
+.pbhud-radar-canvas {
+  position: relative;
+  width: 146px;
+  height: 146px;
+  border-radius: 4px;
+  background-color: #070D14;
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+
+.pbhud-radar-blip {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* Top-Right Kill Feed & Center Kill Banner */
+.pbhud-killfeed {
+  position: fixed;
+  top: 10px;
+  right: 12px;
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 35;
+}
+
+.pbhud-kf-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: 5px;
+  background: rgba(8, 12, 18, 0.72);
+  border: 1px solid rgba(148, 179, 200, 0.22);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pbhud-kf-row.glacier {
+  border-color: rgba(120, 216, 255, 0.78);
+  box-shadow: inset 0 0 12px rgba(56, 189, 248, 0.25);
+}
+
+.pbhud-kf-row.neon {
+  border-color: rgba(255, 43, 214, 0.78);
+  box-shadow: inset 0 0 12px rgba(0, 245, 255, 0.25);
+}
+
+.pbhud-killbanner {
+  position: fixed;
+  top: 118px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 26px;
+  font-family: "Gunplay", Impact, sans-serif;
+  font-size: 28px;
+  letter-spacing: 2px;
+  color: #FFE066;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95), 0 0 14px rgba(255, 180, 0, 0.65);
+  z-index: 42;
+}
+
+.pbhud-killbanner.glacier {
+  color: #BAE6FD;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95), 0 0 16px rgba(56, 189, 248, 0.85);
+}
+
+.pbhud-killbanner.neon {
+  color: #F5D0FE;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95), 0 0 16px rgba(255, 43, 214, 0.85);
+}
+
+/* Bottom-Right Authentic Cross CharaPanel (charaPanel.ts: 162x96 Hud.png frame) */
+.pbhud-chara {
+  position: fixed;
+  right: 14px;
+  bottom: 8px;
+  width: 162px;
+  height: 96px;
+  z-index: 36;
+  pointer-events: none;
+}
+
+.pbhud-chara-frame {
+  position: absolute;
+  inset: 0;
+  background: url("/assets/ui/cross-hud/hud/Hud.png") -244px -206px no-repeat;
+}
+
+.pbhud-chara-pose {
+  position: absolute;
+  left: 9px;
+  top: 10px;
+  width: 42px;
+  height: 50px;
+  background: url("/assets/ui/cross-hud/hud/Hud.png") -110px -1px no-repeat;
+}
+
+.pbhud-chara-pose.crouch {
+  background-position: -67px -1px;
+}
+
+.pbhud-chara-helmet {
+  position: absolute;
+  right: 1px;
+  top: -47px;
+  width: 46px;
+  height: 46px;
+  background: url("/assets/ui/cross-hud/hud/Hud.png") -463px -323px no-repeat;
+}
+
+.pbhud-chara-helmet.lost {
+  background-position: -463px -373px;
+}
+
+.pbhud-chara-grenade {
+  position: absolute;
+  right: 1px;
+  top: -96px;
+  width: 46px;
+  height: 46px;
+  background: url("/assets/ui/cross-hud/hud/Hud.png") -413px -359px no-repeat;
+}
+
+.pbhud-chara-hp {
+  position: absolute;
+  left: 5px;
+  top: 56px;
+  width: 68px;
+  height: 36px;
+  line-height: 36px;
+  font-family: "Gunplay", Impact, sans-serif;
+  font-size: 31px;
+  color: rgb(142, 183, 64);
+  text-shadow: 1px 1px 0 rgba(16, 16, 16, 0.85);
+}
+
+.pbhud-chara-hp.low {
+  color: #EF4444;
+}
+
+.pbhud-chara-wname {
+  position: absolute;
+  left: 64px;
+  top: 7px;
+  width: 92px;
+  height: 14px;
+  line-height: 14px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: rgb(200, 200, 200);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pbhud-chara-ammo {
+  position: absolute;
+  left: 69px;
+  top: 22px;
+  width: 92px;
+  height: 28px;
+  line-height: 28px;
+  font-family: "Gunplay", Impact, sans-serif;
+  font-size: 21px;
+  color: #FFFFFF;
+  text-shadow: 1px 1px 0 rgba(16, 16, 16, 0.85);
+}
+
+.pbhud-chara-bar-bg {
+  position: absolute;
+  left: 71px;
+  top: 52px;
+  width: 84px;
+  height: 18px;
+  background: url("/assets/ui/cross-hud/hud/Hud.png") -155px -1px no-repeat;
+}
+
+.pbhud-chara-bar-fill {
+  position: absolute;
+  left: 71px;
+  top: 52px;
+  height: 17px;
+  background: url("/assets/ui/cross-hud/hud/Hud.png") -157px -23px no-repeat;
+}
+
+.pbhud-chara-armor {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: rgba(8, 12, 18, 0.72);
+  border: 1px solid rgba(148, 179, 200, 0.25);
+  font-size: 12px;
+  color: #CBD5E1;
+  z-index: 35;
+}
+
+/* Crosshair */
+.pbhud-crosshair {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.pbhud-ch-arm {
+  position: absolute;
+  border-radius: 2px;
+}
+
+.pbhud-ch-dot {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.pbhud-hitmarker {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%);
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  box-shadow: 0 0 10px rgba(255, 107, 0, 0.8);
+}
+
+.pbhud-enemy-tag {
+  position: fixed;
+  top: calc(50% + 28px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 10px;
+  border-radius: 6px;
+  background: rgba(153, 27, 27, 0.85);
+  color: #FEF2F2;
+  font-size: 12px;
+  font-weight: 700;
+  z-index: 40;
+}
+
+/* Click-to-Play CTA */
+.pbhud-pointer-cta {
+  position: fixed;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(8, 14, 22, 0.88);
+  border: 1px solid rgba(255, 107, 0, 0.72);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  z-index: 48;
+}
+
+.pbhud-radio-box {
+  position: fixed;
+  left: 16px;
+  bottom: 58px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: rgba(8, 14, 22, 0.9);
+  border: 1px solid rgba(34, 229, 245, 0.45);
+  font-size: 13px;
+  line-height: 1.5;
+  z-index: 45;
+}
+
+.pbhud-radio-toast {
+  position: fixed;
+  bottom: 112px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: rgba(8, 14, 22, 0.9);
+  border: 1px solid rgba(34, 229, 245, 0.55);
+  font-size: 13px;
+  font-weight: 700;
+  color: #22E5F5;
+  z-index: 45;
+}
+
+/* Interactive Overlays */
+.pbhud-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 9, 15, 0.72);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  z-index: 80;
+}
+
+.pbhud-card {
+  width: min(720px, 94vw);
+  max-height: 86vh;
+  overflow: auto;
+  background: rgba(11, 18, 28, 0.96);
+  border: 1px solid rgba(34, 229, 245, 0.35);
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78);
+}
+
+.pbhud-card-sm {
+  width: min(440px, 92vw);
+}
+
+.pbhud-card h3 {
+  margin: 0 0 12px;
+  font-size: 20px;
+  font-weight: 800;
+  color: #FFFFFF;
+}
+
+.pbhud-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 179, 200, 0.28);
+  background: rgba(20, 32, 46, 0.92);
+  color: #E8F1F8;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pbhud-btn:hover {
+  border-color: #22E5F5;
+  color: #FFFFFF;
+}
+
+.pbhud-btn.primary {
+  background: linear-gradient(135deg, #FF6B00, #EA580C);
+  border-color: #FB923C;
+  color: #FFFFFF;
+}
+
+.pbhud-btn.danger {
+  background: rgba(185, 28, 28, 0.85);
+  border-color: rgba(248, 113, 113, 0.65);
+  color: #FFFFFF;
+}
+
+.pbhud-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.pbhud-table th {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(148, 179, 200, 0.22);
+  color: #94B3C8;
+}
+
+.pbhud-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(148, 179, 200, 0.1);
+}
+
+.pbhud-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

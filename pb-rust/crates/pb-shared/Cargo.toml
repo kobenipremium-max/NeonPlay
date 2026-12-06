@@ -1,0 +1,24 @@
+[package]
+name = "pb-shared"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+arc-swap.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+chrono-tz.workspace = true
+deadpool-postgres.workspace = true
+flate2 = "1.1"
+parking_lot.workspace = true
+pb-config = { path = "../pb-config" }
+pb-db = { path = "../pb-db" }
+pb-proto-pb = { path = "../pb-proto-pb", features = ["server"] }
+quick-xml.workspace = true
+rand.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio-postgres.workspace = true
+tracing.workspace = true

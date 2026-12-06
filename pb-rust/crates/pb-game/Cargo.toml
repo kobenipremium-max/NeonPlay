@@ -1,0 +1,31 @@
+[package]
+name = "pb-game"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+axum.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+chrono-tz.workspace = true
+dashmap.workspace = true
+deadpool-postgres.workspace = true
+parking_lot.workspace = true
+pb-auth = { path = "../pb-auth" }
+pb-config = { path = "../pb-config" }
+pb-db = { path = "../pb-db" }
+pb-match-core = { path = "../pb-match-core" }
+pb-match-server = { path = "../pb-match-server" }
+pb-proto-pb = { path = "../pb-proto-pb", features = ["server"] }
+pb-shared = { path = "../pb-shared" }
+pb-ticket = { path = "../pb-ticket" }
+rand.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-postgres.workspace = true
+tracing.workspace = true
+unicode-normalization.workspace = true

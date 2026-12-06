@@ -1,0 +1,3 @@
+FROM scratch
+COPY pb-server /pb-server
+ENTRYPOINT ["/pb-server"]

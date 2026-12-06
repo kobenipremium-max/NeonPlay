@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>NEON PLAY — GM & Admin Control Panel</title>
+  <link rel="icon" type="image/png" href="https://assets.example.com/assets/ui/cross/brand/icon.png?v=20261205-shop" />
+  <link rel="stylesheet" href="./styles.css?v=20261205-shop" />
+</head>
+<body>
+  <div id="app">
+    <div class="gm-login-wrap">
+      <div class="gm-login-card">
+        <p id="gm-startup" role="status">Membuka panel GM…</p>
+        <a class="gm-btn" href="https://example.com/gm-panel/">Buka Panel GM</a>
+      </div>
+    </div>
+  </div>
+  <script>
+    if (location.protocol === "file:") {
+      location.replace(document.querySelector("#app a").href);
+    } else {
+      import("./app.js?v=20261205-shop").catch((error) => {
+        document.getElementById("gm-startup").textContent = "Panel GM gagal dimuat. Coba buka ulang.";
+        console.error(error);
+      });
+    }
+  </script>
+</body>
+</html>

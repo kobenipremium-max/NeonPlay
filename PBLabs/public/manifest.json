@@ -1,0 +1,22 @@
+{
+  "name": "NEON PLAY — Tactical Online",
+  "short_name": "NEON PLAY",
+  "description": "Tactical FPS klasik 3D langsung di browser (PC & HP Android/iOS).",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#070a0f",
+  "theme_color": "#0b111c",
+  "icons": [
+    {
+      "src": "/assets/ui/cross/brand/icon.png?v=20261201b",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/ui/cross/brand/icon.png?v=20261201b",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

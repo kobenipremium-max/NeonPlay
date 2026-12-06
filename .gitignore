@@ -1,0 +1,52 @@
+# Dependencies & caches
+node_modules/
+.vite/
+*.tsbuildinfo
+
+# Build outputs
+dist/
+dist-linux/
+build/
+app/build/
+.gradle/
+.kotlin/
+target/
+web-dist/
+pb-go/bin/
+pb-go/pb-server*
+pb-go/pb-match*
+pb-extract-tools/.bin/
+pb-extract-tools/out-*/
+pb-extract-tools/extracted/
+
+# Game assets & local DB state (provide separately)
+PBLabs/public/assets/
+pb-rust/.local-pg/
+
+# Secrets, local env & signing artifacts
+.env
+.env.local
+.env.prod
+*.env
+!.env.example
+local.properties
+*.apk
+*.apk.sha256
+*.aab
+*.jks
+*.keystore
+*.pem
+*.key
+*.sqlite3
+*.db
+
+# Archives & OS junk
+*.zip
+*.z[0-9][0-9]
+*.tgz
+*.tar.gz
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+nul

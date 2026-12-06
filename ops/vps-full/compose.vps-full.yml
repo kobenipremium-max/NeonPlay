@@ -1,0 +1,98 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: pb-db
+    restart: unless-stopped
+    command: ["postgres", "-c", "shared_buffers=128MB", "-c", "max_connections=100"]
+    environment:
+      POSTGRES_DB: pb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "${PB_DB_PASS}"
+    volumes:
+      - postgres17-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d pb -h 127.0.0.1"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  pb-server:
+    build:
+      context: .
+      dockerfile: Dockerfile.server
+    image: pb-server:vps
+    container_name: pb-server
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      GOMAXPROCS: "2"
+      GOMEMLIMIT: "512MiB"
+      PB_BOT_POPULATION: "0"
+      PB_RUNTIME_DIR: "/app/runtime"
+      PB_MATCH_DATA: "/app/matchData.json"
+      PB_TRUST_PROXY: "1"
+      PB_DB_HOST: "db"
+      PB_DB_PORT: "5432"
+      PB_DB_PASS: "${PB_DB_PASS}"
+      PB_TICKET_SECRET: "${PB_TICKET_SECRET}"
+      PB_WEB_ORIGINS: "${PB_WEB_ORIGINS}"
+      PB_MATCH_PUBLIC_URL: "wss://${MATCH_DOMAIN}"
+      PB_MATCH_INTERNAL_URL: "http://pb-match:8091"
+    ports:
+      - "127.0.0.1:8090:8090"
+    volumes:
+      - ./runtime:/app/runtime:ro
+      - ./matchData.json:/app/matchData.json:ro
+
+  pb-match:
+    build:
+      context: .
+      dockerfile: Dockerfile.match
+    image: pb-match:vps
+    container_name: pb-match
+    restart: unless-stopped
+    environment:
+      GOMAXPROCS: "2"
+      GOMEMLIMIT: "768MiB"
+      PB_MATCH_ADDR: "0.0.0.0:8091"
+      PB_MATCH_UDP_ADDR: "0.0.0.0:8443"
+      PB_MATCH_PUBLIC_IP: "${PB_MATCH_PUBLIC_IP:-203.0.113.10}"
+      PB_MATCH_DATA: "/app/matchData.json"
+      PB_TRUST_PROXY: "1"
+      PB_TICKET_SECRET: "${PB_TICKET_SECRET}"
+      PB_WEB_ORIGINS: "${PB_WEB_ORIGINS}"
+      PB_AC_WEBHOOK_URL: "${PB_AC_WEBHOOK_URL:-}"
+    ports:
+      - "127.0.0.1:8091:8091"
+      - "8443:8443/udp"
+    volumes:
+      - ./matchData.json:/app/matchData.json:ro
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: pb-caddy
+    restart: unless-stopped
+    depends_on:
+      - pb-server
+      - pb-match
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      WEB_DOMAIN: "${WEB_DOMAIN}"
+      MATCH_DOMAIN: "${MATCH_DOMAIN}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./web-dist:/srv/web:ro
+      - ./gm-panel:/srv/gm-panel:ro
+      - ./downloads:/srv/downloads:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  postgres17-data:
+  caddy_data:
+  caddy_config:

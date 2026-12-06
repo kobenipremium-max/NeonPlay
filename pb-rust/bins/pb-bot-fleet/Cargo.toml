@@ -1,0 +1,24 @@
+[package]
+name = "pb-bot-fleet"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+base64.workspace = true
+futures-util.workspace = true
+parking_lot.workspace = true
+pb-config = { path = "../../crates/pb-config" }
+pb-db = { path = "../../crates/pb-db" }
+pb-nav = { path = "../../crates/pb-nav" }
+pb-proto-matchudp = { path = "../../crates/pb-proto-matchudp" }
+pb-proto-pb = { path = "../../crates/pb-proto-pb" }
+rand.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-postgres.workspace = true
+tokio-tungstenite.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true

@@ -1,0 +1,8 @@
+{
+  "versionCode": 31,
+  "versionName": "2.10.0",
+  "url": "https://example.com/download/PBNeon-Android.apk",
+  "sha256": "91b40f2c05fa77323a8b2f9d3d1fb8d8cc5f2b05ce223476edecbea3eb950a8d",
+  "changelog": "Push-to-Talk Voice Chat real-time (menggantikan tombol Radio, kompresi IMA-ADPCM off-thread ringan tanpa beban FPS), toggle saluran TIM/ALL & Mute suara, serta dukungan izin mikrofon otomatis di WebView Android.",
+  "forceUpdate": false
+}

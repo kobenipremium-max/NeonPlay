@@ -1,0 +1,70 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/pb-ticket",
+    "crates/pb-config",
+    "crates/pb-proto-pb",
+    "crates/pb-proto-matchudp",
+    "crates/pb-match-core",
+    "crates/pb-match-server",
+    "crates/pb-db",
+    "crates/pb-shared",
+    "crates/pb-nav",
+    "crates/pb-auth",
+    "crates/pb-game",
+    "crates/pb-web",
+    "crates/pb-client",
+    "bins/pb-match",
+    "bins/pb-server",
+    "bins/pb-bot-fleet",
+]
+
+[workspace.package]
+edition = "2021"
+version = "0.2.0"
+license = "MIT"
+
+[workspace.dependencies]
+arc-swap = "1.9"
+axum = { version = "0.8", features = ["ws"] }
+base64 = "0.22"
+bcrypt = "0.19"
+bytes = "1"
+chrono = { version = "0.4", features = ["serde"] }
+chrono-tz = "0.10"
+dashmap = "6.1"
+deadpool-postgres = "0.15"
+futures-util = "0.3"
+hmac = "0.12"
+parking_lot = "0.12"
+quick-xml = "0.42"
+rand = "0.8"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+rsa = "0.9"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+scrypt = "0.11"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+socket2 = "0.6"
+subtle = "2"
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
+tokio-postgres = { version = "0.7", features = ["with-chrono-0_4", "with-serde_json-1"] }
+tokio-postgres-rustls = { version = "0.14", default-features = false, features = ["ring"] }
+tokio-tungstenite = "0.26"
+tower = "0.5"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+unicode-normalization = "0.1"
+webpki-roots = "0.26"
+webrtc = "0.17"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+
+[profile.release.package.pb-client]
+opt-level = "s"

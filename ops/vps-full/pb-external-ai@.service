@@ -1,0 +1,24 @@
+[Unit]
+Description=PB Neon external bot runner for channel %i
+Wants=network-online.target
+After=network-online.target pb-server.service pb-match.service pb-assets-origin.service
+Requires=pb-assets-origin.service
+
+[Service]
+User=pb-neon-bot
+Group=pb-neon-bot
+WorkingDirectory=/opt/pb-bots
+ExecStart=/opt/pb-bots/node /opt/pb-bots/runner.mjs --api http://127.0.0.1:8090 --assets http://127.0.0.1:18230 --public --accounts /opt/pb-bots/state/channel-%i.json --channel %i
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=25
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+CPUWeight=25
+MemoryHigh=280M
+MemoryMax=360M
+
+[Install]
+WantedBy=multi-user.target

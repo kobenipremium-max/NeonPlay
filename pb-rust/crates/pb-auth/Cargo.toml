@@ -1,0 +1,24 @@
+[package]
+name = "pb-auth"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+axum.workspace = true
+base64.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+dashmap.workspace = true
+parking_lot.workspace = true
+pb-config = { path = "../pb-config" }
+pb-db = { path = "../pb-db" }
+pb-proto-pb = { path = "../pb-proto-pb", features = ["server"] }
+pb-shared = { path = "../pb-shared" }
+pb-ticket = { path = "../pb-ticket" }
+rand.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
