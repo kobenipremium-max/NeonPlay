@@ -52,3 +52,8 @@ Open `pb-android-kotlin/` in Android Studio or build with Gradle after setting `
 cd pb-android-kotlin
 ./gradlew assembleDebug
 ```
+
+## License
+
+This repository's source code is licensed under the [MIT License](LICENSE). Third-party game assets downloaded separately belong to their respective owners.
+
